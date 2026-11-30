@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Дроби: тренажёр к ОГЭ</title>
+<style>
+:root{--bg1:#10142e;--bg2:#1b1745;--card:#1e2046;--card2:#2a2c5e;--text:#f4f4ff;--muted:#a9abd8;--pink:#ff5c8a;--green:#3ddc97;--blue:#4cc9f0;--yellow:#ffd166;--purple:#8b6cff;}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Segoe UI',system-ui,-apple-system,sans-serif;color:var(--text);min-height:100vh;
+background:radial-gradient(circle at 10% 10%,#2a5bd755,transparent 45%),radial-gradient(circle at 90% 90%,#3ddc9733,transparent 40%),linear-gradient(160deg,var(--bg1),var(--bg2));}
+.app{max-width:960px;margin:0 auto;padding:16px 14px 60px}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.logo{font-size:26px;font-weight:800;cursor:pointer}
+.logo span{color:var(--yellow)}
+.stats{display:flex;gap:8px;flex-wrap:wrap;visibility:hidden}
+.pill{background:var(--card);padding:6px 12px;border-radius:20px;font-weight:700;font-size:15px;border:1px solid #ffffff18}
+.screen{display:none}.screen.active{display:block;animation:fade .35s}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.panel{background:var(--card);border-radius:22px;padding:20px;border:1px solid #ffffff14;box-shadow:0 10px 30px #0006;margin-bottom:16px}
+h2,h3{margin:0 0 10px}
+.muted{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.mode{background:linear-gradient(145deg,var(--card2),var(--card));border-radius:20px;padding:18px;cursor:pointer;border:2px solid transparent;transition:.2s;box-shadow:0 6px 18px #0005}
+.mode:hover{transform:translateY(-4px);border-color:var(--blue)}
+.mode .ic{font-size:36px}
+.mode h3{font-size:18px;margin:6px 0 4px}
+.mode p{margin:0;color:var(--muted);font-size:14px;line-height:1.4}
+.mode.teacher{border-color:var(--yellow)}
+.best{margin-top:12px;color:var(--yellow);font-weight:700}
+.btn{background:var(--purple);color:#fff;border:none;border-radius:14px;padding:12px 22px;font-size:17px;font-weight:700;cursor:pointer;transition:.15s}
+.btn:hover{filter:brightness(1.15);transform:translateY(-1px)}
+.btn.green{background:var(--green);color:#0b2a1d}
+.btn.ghost{background:transparent;border:2px solid #ffffff30}
+.btn.small{padding:8px 14px;font-size:14px}
+.mascot{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.mascot .em{font-size:46px}
+.bubble{background:var(--card2);padding:10px 14px;border-radius:16px;font-size:15px}
+.label{color:var(--muted);font-size:14px;margin-bottom:8px}
+.board{background:#12132e;border-radius:16px;padding:18px;text-align:center;font-size:clamp(24px,5vw,40px);font-weight:800;margin:10px 0 16px;border:2px dashed #ffffff22;overflow-x:auto}
+.board.small{font-size:22px;padding:10px}
+.prompt{font-size:21px;margin:8px 0 14px;line-height:1.5}
+.numrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.numrow input{font-size:26px;width:210px;padding:10px 14px;border-radius:14px;border:2px solid #ffffff30;background:#12132e;color:var(--text);text-align:center;font-weight:800}
+.numrow input:focus{outline:none;border-color:var(--blue)}
+.err{color:var(--pink);margin-top:8px;min-height:20px;font-size:15px}
+.fmtnote{color:var(--muted);font-size:14px;margin-top:6px}
+.choices{display:flex;flex-wrap:wrap;gap:10px}
+.choice{background:var(--card2);color:var(--text);border:2px solid #ffffff22;border-radius:14px;padding:14px 18px;font-size:19px;font-weight:700;cursor:pointer;transition:.15s;min-width:150px}
+.choice:hover{border-color:var(--blue);transform:translateY(-2px)}
+.choice.right{background:#1c5b44;border-color:var(--green)}
+.choice.wrong{background:#6a2540;border-color:var(--pink)}
+.choice.locked{pointer-events:none}
+.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.hintbox{margin-top:12px;background:#3a2f66;border-left:5px solid var(--yellow);padding:10px 14px;border-radius:10px;display:none}
+.fb{margin-top:16px;padding:14px 16px;border-radius:16px;display:none;line-height:1.6;overflow-x:auto}
+.fb.ok{background:#173d31;border:2px solid var(--green)}
+.fb.bad{background:#40202f;border:2px solid var(--pink)}
+.fb-title{font-size:19px;font-weight:800;margin-bottom:6px}
+.fb p,.solstep p{margin:6px 0}
+.note{color:var(--yellow)}
+.answer{font-size:20px}
+details summary{cursor:pointer;color:var(--blue);font-weight:700}
+.next{margin-top:16px;display:none}
+.stars{font-size:54px;margin:10px 0}
+.center{text-align:center}
+/* дроби */
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 4px;line-height:1.15}
+.fr .t{border-bottom:2px solid currentColor;padding:0 5px}
+.fr .b{padding:0 5px}
+.mix{display:inline-flex;align-items:center;gap:2px;vertical-align:middle}
+.bars{margin:6px 0 10px}
+.bar{display:flex;gap:2px;margin:4px 0;max-width:460px}
+.bar span{flex:1;height:20px;background:#2a2c5e;border-radius:4px}
+.bar span.f{background:var(--green)}
+.bar span.g{background:var(--blue)}
+/* столбик */
+pre.col{font-family:Consolas,'Courier New',monospace;font-size:22px;line-height:1.3;background:#12132e;padding:12px 18px;border-radius:12px;display:inline-block;text-align:left;margin:6px 0;color:#f4f4ff;border:1px solid #ffffff18}
+pre.col .z{color:var(--yellow)}
+pre.col .cy{color:var(--pink);font-size:16px}
+pre.col .rs{color:var(--green);font-weight:700}
+.cm{color:var(--pink);font-weight:800}
+pre.col .cc{display:inline-block;width:0;overflow:visible;position:relative;left:-0.32em;color:var(--pink);font-weight:800}
+/* доска репетитора */
+.form{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin-bottom:12px}
+.form label{display:flex;flex-direction:column;font-size:14px;color:var(--muted);gap:4px}
+.form input,.form select{font-size:22px;width:150px;padding:8px 10px;border-radius:12px;border:2px solid #ffffff30;background:#12132e;color:var(--text);text-align:center;font-weight:700}
+.form select{width:80px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 16px}
+.chip{background:var(--card2);border:1px solid #ffffff22;color:var(--text);padding:7px 12px;border-radius:20px;cursor:pointer;font-size:15px}
+.chip:hover{border-color:var(--yellow)}
+.solstep{display:flex;gap:14px;margin-bottom:14px;background:#12132e;border-radius:16px;padding:14px}
+.solstep .n{flex:0 0 36px;height:36px;border-radius:50%;background:var(--purple);display:flex;align-items:center;justify-content:center;font-weight:800}
+.solstep .c{flex:1;min-width:0;line-height:1.55;overflow-x:auto}
+.solstep h3{font-size:18px;margin-bottom:6px}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="logo" onclick="goMenu()">🍕 Дроби <span>к ОГЭ</span></div>
+    <div class="stats" id="stats"></div>
+  </header>
+
+  <section id="menu" class="screen active">
+    <div class="panel">
+      <h2>Правила, которые нужно помнить</h2>
+      <div class="prompt" style="font-size:18px">
+        <b>Десятичные:</b> при сложении и вычитании — запятая под запятой; при умножении — считаем запятые в конце; при делении — сначала делаем делитель целым.<br>
+        <b>Обыкновенные:</b> при сложении и вычитании нужен общий знаменатель; при умножении — числитель на числитель; при делении — переворачиваем вторую дробь. Не забывай сокращать!
+      </div>
+      <div class="best" id="best"></div>
+    </div>
+    <div class="grid">
+      <div class="mode" onclick="startGame(1)"><div class="ic">➕</div><h3>Столбик: + и −</h3><p>Десятичные дроби: запятая под запятой, переносы, нули.</p></div>
+      <div class="mode" onclick="startGame(2)"><div class="ic">✖️</div><h3>Столбик: × и ÷</h3><p>Умножение и деление уголком десятичных дробей.</p></div>
+      <div class="mode" onclick="startGame(3)"><div class="ic">🍰</div><h3>Дроби: + и −</h3><p>Общий знаменатель, дополнительные множители, сокращение.</p></div>
+      <div class="mode" onclick="startGame(4)"><div class="ic">🔁</div><h3>Дроби: × и ÷</h3><p>Умножение, деление, «переверни и умножь».</p></div>
+      <div class="mode" onclick="startGame(5)"><div class="ic">🧩</div><h3>Смешанные числа</h3><p>Все четыре действия: 2 1/3 − 1 3/4 и другие.</p></div>
+      <div class="mode" onclick="startGame(6)"><div class="ic">🔄</div><h3>Перевод и сравнение</h3><p>Дробь ↔ десятичная, часть числа, проценты, что больше.</p></div>
+      <div class="mode" onclick="startGame(7)"><div class="ic">📝</div><h3>Выражения как в ОГЭ</h3><p>Дроби и десятичные вместе, порядок действий.</p></div>
+      <div class="mode" onclick="startGame(8)"><div class="ic">🏆</div><h3>Марафон</h3><p>Все темы вперемешку.</p></div>
+      <div class="mode teacher" onclick="openSolver()"><div class="ic">🎓</div><h3>Доска репетитора</h3><p>Введи два числа и действие — получишь наглядное решение.</p></div>
+    </div>
+  </section>
+
+  <section id="game" class="screen">
+    <div class="panel">
+      <div class="mascot"><div class="em" id="mEm">🧑‍🏫</div><div class="bubble" id="mTxt"></div></div>
+      <div class="label" id="stepLabel"></div>
+      <div id="board"></div>
+      <div class="prompt" id="prompt"></div>
+      <div class="numrow" id="numRow">
+        <input id="numInput" type="text" inputmode="text" autocomplete="off" placeholder="ответ">
+        <button class="btn" id="okBtn">Проверить</button>
+      </div>
+      <div class="fmtnote" id="fmtNote"></div>
+      <div class="err" id="errMsg"></div>
+      <div class="choices" id="choices"></div>
+      <div style="margin-top:12px"><button class="btn ghost small" id="hintBtn">💡 Подсказка</button></div>
+      <div class="hintbox" id="hintBox"></div>
+      <div class="fb" id="fb"></div>
+      <div class="next" id="nextWrap"><button class="btn green" id="nextBtn">Дальше →</button></div>
+    </div>
+  </section>
+
+  <section id="result" class="screen">
+    <div class="panel center">
+      <h2 id="resTitle"></h2>
+      <div class="stars" id="resStars"></div>
+      <p id="resText" class="prompt"></p>
+      <p class="muted" id="resBest"></p>
+      <button class="btn green" onclick="startGame(state.mode)">Играть ещё</button>
+      <button class="btn ghost" onclick="goMenu()">В меню</button>
+    </div>
+  </section>
+
+  <section id="solver" class="screen">
+    <div class="panel">
+      <h2>🎓 Доска репетитора</h2>
+      <p class="muted">Введи два числа: десятичные (12,5), обыкновенные (3/4) или смешанные (2 1/3). Выбери действие — получишь решение по шагам.</p>
+      <div class="form">
+        <label>первое число<input id="s1" type="text" value="12,5"></label>
+        <label>действие
+          <select id="sop"><option value="+">+</option><option value="−">−</option><option value="×">×</option><option value="÷">÷</option></select>
+        </label>
+        <label>второе число<input id="s2" type="text" value="3,48"></label>
+        <button class="btn green" onclick="solverRun()">Решить</button>
+      </div>
+      <div class="chips" id="presets"></div>
+      <div id="solverOut"></div>
+    </div>
+  </section>
+</div>
+
+<script>
+var state = {mode:0, lives:5, score:0, streak:0, ok:0, total:0, task:0, tasksTotal:6, level:1, cur:null, idx:0, answered:false};
+var tips = ['Запятая под запятой!', 'Перед сложением дробей найди общий знаменатель.', 'Деление на дробь — это умножение на перевёрнутую.', 'Всегда сокращай дробь в ответе.', 'Смешанное число сначала переведи в неправильную дробь.', 'При умножении десятичных запятую ставим в самом конце.'];
+var praise = ['Отлично!', 'Так держать!', 'Дроби покорены!', 'Верно! Ты готова к ОГЭ!', 'Супер!'];
+
+function $(id){ return document.getElementById(id); }
+function rand(a,b){ return Math.floor(Math.random()*(b-a+1))+a; }
+function pick(arr){ return arr[rand(0,arr.length-1)]; }
+function shuffle(arr){ for(var i=arr.length-1;i>0;i--){ var j=rand(0,i); var t=arr[i]; arr[i]=arr[j]; arr[j]=t; } return arr; }
+function rep(ch,n){ var s=''; for(var i=0;i<n;i++) s+=ch; return s; }
+
+/* ====== рациональные числа ====== */
+function gcd(a,b){ a=Math.abs(a); b=Math.abs(b); while(b){ var t=a%b; a=b; b=t; } return a; }
+function lcm(a,b){ return a/gcd(a,b)*b; }
+function R(n,d){ if(d<0){ n=-n; d=-d; } var g=gcd(n,d)||1; return {n:n/g, d:d/g}; }
+function rAdd(x,y){ return R(x.n*y.d+y.n*x.d, x.d*y.d); }
+function rSub(x,y){ return R(x.n*y.d-y.n*x.d, x.d*y.d); }
+function rMul(x,y){ return R(x.n*y.n, x.d*y.d); }
+function rDiv(x,y){ return R(x.n*y.d, x.d*y.n); }
+function rVal(x){ return x.n/x.d; }
+function rEq(x,y){ return x.n===y.n && x.d===y.d; }
+function splitDec(s){ var p=s.replace('.',',').split(','); return {i:p[0], f:p[1]||''}; }
+function toScaled(s,p){ var q=splitDec(s), f=q.f; while(f.length<p) f+='0'; return Number(q.i+f); }
+function scaledToStr(v,p){ if(p===0) return String(v); var s=String(v); while(s.length<=p) s='0'+s; return s.slice(0,s.length-p)+','+s.slice(s.length-p); }
+function decR(s){ var q=splitDec(s); return R(Number(q.i+q.f), Math.pow(10,q.f.length)); }
+function decPlaces(r){ var d=r.d, c2=0, c5=0; while(d%2===0){ d/=2; c2++; } while(d%5===0){ d/=5; c5++; } if(d!==1) return -1; return Math.max(c2,c5); }
+function rDecStr(r){ var p=decPlaces(r); if(p<0) return null; var v=Math.round(Math.abs(r.n)*Math.pow(10,p)/r.d); return (r.n<0?'−':'')+scaledToStr(v,p); }
+function fmtDec(x){ return String(Math.round(x*1e6)/1e6).replace('.',',').replace('-','−'); }
+function randDecStr(maxInt,places){
+  var v=rand(1, maxInt*Math.pow(10,places));
+  if(places>0 && v%10===0) v=v-(v%10)+rand(1,9);
+  return scaledToStr(v,places);
+}
+
+/* ====== отображение дробей ====== */
+function fr(n,d){ if(d===1) return String(n); return '<span class="fr"><span class="t">'+n+'</span><span class="b">'+d+'</span></span>'; }
+function mixHTML(x){
+  if(x.w>0 && x.n>0) return '<span class="mix"><b>'+x.w+'</b>'+fr(x.n,x.d)+'</span>';
+  if(x.w>0) return String(x.w);
+  return fr(x.n,x.d);
+}
+function ratHTML(r){
+  var sg=r.n<0?'−':'', n=Math.abs(r.n), d=r.d;
+  if(d===1) return sg+n;
+  if(n>d){ var w=Math.floor(n/d); return sg+mixHTML({w:w, n:n%d, d:d}); }
+  return sg+fr(n,d);
+}
+function barsHTML(n,L,cls){
+  if(L>24 || n<0) return '';
+  var cnt=Math.max(1,Math.ceil(n/L)), h='<div class="bars">', k, i, left=n;
+  for(k=0;k<cnt;k++){ h+='<div class="bar">'; for(i=0;i<L;i++){ h+='<span class="'+(left>0?(cls||'f'):'')+'"></span>'; left--; } h+='</div>'; }
+  return h+'</div>';
+}
+
+/* ====== столбики ====== */
+function padL(s,w){ while(s.length<w) s=' '+s; return s; }
+function colAddSub(sa,sb,op,showRes){
+  var A=splitDec(sa), B=splitDec(sb), mf=Math.max(A.f.length,B.f.length), i;
+  var va=toScaled(sa,mf), vb=toScaled(sb,mf), vr=(op==='+')?va+vb:va-vb;
+  var Rr=splitDec(scaledToStr(vr,mf));
+  var iw=Math.max(A.i.length,B.i.length,Rr.i.length);
+  function plain(P){ return padL(P.i,iw)+(mf>0?','+P.f+rep('0',mf-P.f.length):''); }
+  function html(P){ return padL(P.i,iw)+(mf>0?','+P.f+(mf>P.f.length?'<span class="z">'+rep('0',mf-P.f.length)+'</span>':''):''); }
+  var pa=plain(A), pb=plain(B), W=pa.length;
+  var carry=[]; for(i=0;i<W;i++) carry.push(' ');
+  if(op==='+'){
+    var c=0;
+    for(i=W-1;i>=0;i--){
+      if(pa.charAt(i)===',') continue;
+      var da=pa.charAt(i)===' '?0:Number(pa.charAt(i)), db=pb.charAt(i)===' '?0:Number(pb.charAt(i));
+      var s=da+db+c; c=s>=10?1:0;
+      if(c){ var j=i-1; if(j>=0 && pa.charAt(j)===',') j--; if(j>=0) carry[j]='1'; }
+    }
+  }
+  var rows=[];
+  if(op==='+') rows.push('  <span class="cy">'+carry.join('')+'</span>');
+  rows.push('  '+html(A));
+  rows.push(op+' '+html(B));
+  rows.push(rep('─',W+2));
+  if(showRes) rows.push('  <span class="rs">'+html(Rr)+'</span>'); else rows.push('  '+rep(' ',W-1)+'?');
+  return '<pre class="col">'+rows.join('\n')+'</pre>';
+}
+function colMul(sa,sb){
+  var ia=String(Number(sa.replace(',',''))), ib=String(Number(sb.replace(',','')));
+  var A=Number(ia), B=Number(ib), total=A*B, ts=String(total), k, rows=[];
+  var parts=[];
+  for(k=ib.length-1;k>=0;k--){ var shift=ib.length-1-k; parts.push(String(A*Number(ib.charAt(k)))+rep(' ',shift)); }
+  var W=Math.max(ts.length, ia.length, ib.length+1);
+  for(k=0;k<parts.length;k++) W=Math.max(W,parts[k].length);
+  W+=1;
+  rows.push(padL(ia,W));
+  rows.push('×'+padL(ib,W-1));
+  rows.push(rep('─',W));
+  if(ib.length>1){
+    for(k=0;k<parts.length;k++) rows.push(padL(parts[k],W));
+    rows.push(rep('─',W));
+  }
+  rows.push('<span class="rs">'+padL(ts,W)+'</span>');
+  return '<pre class="col">'+rows.join('\n')+'</pre>';
+}
+function longDiv(dStr,dv){
+  var P=splitDec(dStr), ip=P.i, fp=P.f, all=ip+fp, digits=[], i, k;
+  for(i=0;i<all.length;i++) digits.push(Number(all.charAt(i)));
+  var intLen=ip.length, rem=0, steps=[], extra=0;
+  k=0;
+  while(k<digits.length || (rem!==0 && extra<4)){
+    if(k>=digits.length){ digits.push(0); extra++; }
+    var cur=rem*10+digits[k], q=Math.floor(cur/dv), sub=q*dv, nr=cur-sub;
+    steps.push({cur:cur,q:q,sub:sub,rem:nr}); rem=nr; k++;
+  }
+  var n=digits.length, hasComma=(fp.length>0||extra>0), W=n;
+  function col(kk){ return kk; }
+  function put(str,endK){
+    var arr=[], j; for(j=0;j<W;j++) arr.push(' ');
+    for(j=0;j<str.length;j++){ var kk=endK-(str.length-1)+j; if(kk>=0) arr[col(kk)]=str.charAt(j); }
+    return arr.join('');
+  }
+  function dash(len,endK){
+    var arr=[], j; for(j=0;j<W;j++) arr.push(' ');
+    for(j=0;j<len;j++){ var kk=endK-(len-1)+j; if(kk>=0) arr[col(kk)]='─'; }
+    return arr.join('');
+  }
+  var qs='';
+  for(k=0;k<n;k++){ if(k===intLen && hasComma) qs+=','; qs+=steps[k].q; }
+  var cp=qs.indexOf(','), ipq=(cp<0)?qs:qs.substring(0,cp), restq=(cp<0)?'':qs.substring(cp);
+  ipq=ipq.replace(/^0+(?=\d)/,''); qs=ipq+restq;
+  var lines=[], started=false;
+  for(k=0;k<n;k++){
+    var s=steps[k]; if(!started && s.q===0) continue; started=true;
+    lines.push(put(String(s.sub),k)); lines.push(dash(String(s.sub).length,k));
+    if(k<n-1) lines.push(put(String(steps[k+1].cur),k+1)); else lines.push(put(String(s.rem),k));
+  }
+  var row0='';
+  for(k=0;k<n;k++){
+    if(k===intLen && hasComma) row0+='<span class="cc">,</span>';
+    row0+= (k>=n-extra) ? '<span class="z">'+digits[k]+'</span>' : digits[k];
+  }
+  var blank=rep(' ',W), rows=[], r1=rep('─',Math.max(String(dv).length,qs.length));
+  rows.push(row0+' │ '+dv);
+  var total=Math.max(lines.length+1,3), r;
+  for(r=1;r<total;r++){
+    var left=(r-1<lines.length)?lines[r-1]:blank;
+    if(r===1) rows.push(left+' │ '+r1);
+    else if(r===2) rows.push(left+' │ <span class="rs">'+qs+'</span>');
+    else rows.push(left);
+  }
+  return {html:'<pre class="col">'+rows.join('\n')+'</pre>', q:qs, exact:(rem===0)};
+}
+
+/* ====== объяснение действий с дробями ====== */
+function toImp(x){ return {n:x.w*x.d+x.n, d:x.d}; }
+function fracOpExplain(x,y,op){
+  var h='', a=toImp(x), b=toImp(y), n, d, L, m1, m2, n1, n2;
+  if(x.w>0) h+='<p>'+mixHTML(x)+' = '+fr('('+x.w+'·'+x.d+' + '+x.n+')',x.d)+' = '+fr(a.n,a.d)+'</p>';
+  if(y.w>0) h+='<p>'+mixHTML(y)+' = '+fr('('+y.w+'·'+y.d+' + '+y.n+')',y.d)+' = '+fr(b.n,b.d)+'</p>';
+  if(op==='+' || op==='−'){
+    L=lcm(a.d,b.d); m1=L/a.d; m2=L/b.d; n1=a.n*m1; n2=b.n*m2;
+    h+='<p>Общий знаменатель: НОК('+a.d+', '+b.d+') = <b>'+L+'</b>. Дополнительные множители: <b>'+m1+'</b> и <b>'+m2+'</b>.</p>';
+    if(a.d!==L) h+='<p>'+fr(a.n,a.d)+' = '+fr(a.n+'·'+m1,a.d+'·'+m1)+' = '+fr(n1,L)+'</p>';
+    if(b.d!==L) h+='<p>'+fr(b.n,b.d)+' = '+fr(b.n+'·'+m2,b.d+'·'+m2)+' = '+fr(n2,L)+'</p>';
+    if(L<=24 && a.n>=0 && b.n>=0){
+      h+='<div class="cap muted">Наглядно (каждая полоска — одно целое, разделённое на '+L+' частей):</div>'+barsHTML(n1,L,'f')+barsHTML(n2,L,'g');
+    }
+    n=(op==='+')?n1+n2:n1-n2; d=L;
+    h+='<p>'+fr(n1,L)+' '+op+' '+fr(n2,L)+' = '+fr(n,L)+'</p>';
+  } else if(op==='×'){
+    n=a.n*b.n; d=a.d*b.d;
+    h+='<p>Числитель на числитель, знаменатель на знаменатель:</p><p>'+fr(a.n,a.d)+' · '+fr(b.n,b.d)+' = '+fr(a.n+'·'+b.n,a.d+'·'+b.d)+' = '+fr(n,d)+'</p>';
+    if(gcd(a.n,b.d)>1 || gcd(b.n,a.d)>1) h+='<p class="note">Совет: можно было сократить «крест-накрест» до умножения — числа получились бы меньше.</p>';
+  } else {
+    n=a.n*b.d; d=a.d*b.n;
+    h+='<p>Делим = умножаем на перевёрнутую дробь:</p><p>'+fr(a.n,a.d)+' : '+fr(b.n,b.d)+' = '+fr(a.n,a.d)+' · '+fr(b.d,b.n)+' = '+fr(n,d)+'</p>';
+  }
+  var sg='';
+  if(n<0){ sg='−'; n=-n; }
+  var g=gcd(n,d);
+  if(g>1){ h+='<p>Сокращаем на '+g+': '+fr(n,d)+' = '+fr(n/g,d/g)+'</p>'; n/=g; d/=g; }
+  var res=R(sg?-n:n,d);
+  if(d>1 && n>d){ var w=Math.floor(n/d); h+='<p>Выделяем целую часть: '+fr(n,d)+' = '+sg+mixHTML({w:w,n:n%d,d:d})+'</p>'; }
+  h+='<p class="answer">Ответ: <b>'+ratHTML(res)+'</b></p>';
+  return {html:h, res:res};
+}
+
+/* ====== разбор ответа ====== */
+function parseAns(t){
+  t=t.trim().replace(/−/g,'-').replace(/,/g,'.').replace(/\s+/g,' ');
+  var m, r, w, a, b;
+  m=t.match(/^(-?)(\d+) (\d+)\/(\d+)$/);
+  if(m){ w=Number(m[2]); a=Number(m[3]); b=Number(m[4]); if(b===0||a>=b) return null;
+    r=R((w*b+a)*(m[1]?-1:1), b); return {r:r, val:r.n/r.d, isFrac:true, reduced:gcd(a,b)===1}; }
+  m=t.match(/^(-?)(\d+)\/(\d+)$/);
+  if(m){ a=Number(m[2]); b=Number(m[3]); if(b===0) return null;
+    r=R(a*(m[1]?-1:1), b); return {r:r, val:r.n/r.d, isFrac:true, reduced:gcd(a,b)===1}; }
+  if(/^-?\d+(\.\d+)?$/.test(t)){
+    r=decR(t.replace('-','')); if(t.charAt(0)==='-') r=R(-r.n,r.d);
+    return {r:r, val:r.n/r.d, isFrac:false, reduced:true};
+  }
+  return null;
+}
+
+/* ====== шаги ====== */
+function numStep(q,ans,explain,hint){ return {type:'num', q:q, ans:ans, explain:explain, hint:hint}; }
+function fracStep(q,ansR,explain,hint){ return {type:'frac', q:q, ansR:ansR, explain:explain, hint:hint}; }
+function choiceStep(q,opts,correct,explain,hint,doShuffle){
+  var o=opts.slice(); if(doShuffle) shuffle(o);
+  return {type:'choice', q:q, options:o, correct:correct, explain:explain, hint:hint};
+}
+
+/* ====== генераторы ====== */
+function genColAdd(){
+  var op, ap, bp, sa, sb, mf, va, vb, ok=false;
+  while(!ok){
+    op=pick(['+','−']); ap=rand(1,3); bp=rand(1,3);
+    if(ap===bp && Math.random()<0.7) bp=(ap===3)?1:ap+1;
+    sa=randDecStr(Math.random()<0.5?99:20, ap); sb=randDecStr(Math.random()<0.5?99:20, bp);
+    mf=Math.max(ap,bp); va=toScaled(sa,mf); vb=toScaled(sb,mf);
+    if(op==='−' && va<=vb){ var t=sa; sa=sb; sb=t; var u=ap; ap=bp; bp=u; va=toScaled(sa,mf); vb=toScaled(sb,mf); }
+    ok = (op==='+') || (va>vb);
+  }
+  var ans=((op==='+')?va+vb:va-vb)/Math.pow(10,mf);
+  var board='<div class="label">Вычисли в столбик</div><div class="board">'+colAddSub(sa,sb,op,false)+'</div>';
+  var e1='<p>Допишем нули (они жёлтые), чтобы после запятой у обоих чисел было по <b>'+mf+'</b> '+(mf===1?'знаку':'знака')+'. Значение числа не изменится.</p>'+colAddSub(sa,sb,op,false);
+  var e2=colAddSub(sa,sb,op,true)+'<p>Пишем <b>запятую под запятой</b> и считаем как с целыми числами'+(op==='+'?' (розовые цифры — переносы)':'')+'.</p><p class="answer">Ответ: <b>'+fmtDec(ans)+'</b></p>';
+  return {board:board, steps:[
+    numStep('Сколько знаков после запятой должно быть у каждого числа после выравнивания (допиши нули)?', mf, e1, 'Посмотри на число с наибольшим количеством знаков после запятой.'),
+    numStep('Чему равен результат? (запиши десятичной дробью)', ans, e2, 'Запятая под запятой, считай справа налево. Не забывай про перенос и заём.')
+  ]};
+}
+
+function genColMul(){
+  var pa=rand(1,2), sa=randDecStr(Math.random()<0.5?30:9, pa), pb=(Math.random()<0.5)?1:0, sb;
+  if(pb===0) sb=String(rand(2,49)); else sb=randDecStr(9,1);
+  var ia=Number(sa.replace(',','')), ib=Number(sb.replace(',','')), prod=ia*ib, tp=pa+pb;
+  var ans=prod/Math.pow(10,tp);
+  var board='<div class="label">Вычисли умножением в столбик</div><div class="board">'+sa+' · '+sb+' = ?</div>';
+  var e1='<p>Убираем запятые и умножаем как целые числа: '+ia+' · '+ib+' = <b>'+prod+'</b></p>'+colMul(sa,sb);
+  var e2='<p>В первом числе <b>'+pa+'</b> '+(pa===1?'знак':'знака')+' после запятой, во втором — <b>'+pb+'</b>. Всего <b>'+tp+'</b>.</p>';
+  var e3='<p>В произведении '+prod+' отсчитываем справа '+tp+' '+(tp===1?'знак':'знака')+' и ставим запятую: <b>'+scaledToStr(prod,tp)+'</b>'+(scaledToStr(prod,tp).charAt(scaledToStr(prod,tp).length-1)==='0'?' = '+fmtDec(ans):'')+'</p><p class="answer">Ответ: <b>'+fmtDec(ans)+'</b></p>';
+  return {board:board, steps:[
+    numStep('Убери запятые и перемножь числа как целые: <b>'+ia+' · '+ib+'</b> = ?', prod, e1, 'Запятые временно не замечаем. Умножай столбиком.'),
+    numStep('Сколько всего знаков после запятой в обоих множителях вместе?', tp, e2, 'Сложи количество знаков после запятой в первом и во втором числе.'),
+    numStep('Поставь запятую и запиши ответ.', ans, e3, 'Отсчитай справа столько знаков, сколько нашла на прошлом шаге. Нули в конце можно убрать.')
+  ]};
+}
+
+function genColDiv(){
+  var divs=['2','3','4','5','6','7','8','9','0,2','0,4','0,5','0,6','0,8','1,5','2,5','0,25','1,2','0,3','0,7','1,6'];
+  var sb, qp, qs, Q, B, D, ok=false, sa;
+  while(!ok){
+    sb=pick(divs); qp=rand(0,2);
+    qs=randDecStr(Math.random()<0.5?30:9, qp);
+    Q=decR(qs); B=decR(sb); D=rMul(Q,B);
+    ok = (decPlaces(D)>=1 && decPlaces(D)<=3) || (decPlaces(D)===0 && rVal(D)<500 && Math.random()<0.2);
+    if(ok) sa=rDecStr(D);
+  }
+  var pb=splitDec(sb).f.length, pa=splitDec(sa).f.length, vb=toScaled(sb,pb), va=toScaled(sa,pa), sh;
+  if(pa-pb>=0) sh=scaledToStr(va,pa-pb); else sh=String(va*Math.pow(10,pb-pa));
+  var ans=rVal(Q);
+  var board='<div class="label">Вычисли делением уголком</div><div class="board">'+sa+' : '+sb+' = ?</div>';
+  var steps=[];
+  var ld=longDiv(sh,vb);
+  var e2=(pb>0?'<p>Теперь делим '+sh+' на '+vb+':</p>':'')+ld.html+'<p>Запятую в частном ставим, когда «спускаем» первую цифру после запятой делимого.</p><p class="answer">Ответ: <b>'+fmtDec(ans)+'</b></p>';
+  if(pb>0){
+    var e1='<p>Делитель <b>'+sb+'</b> — не целое число. Переносим запятую <b>вправо на '+pb+' '+(pb===1?'знак':'знака')+'</b> в делителе <i>и</i> в делимом (в обоих одинаково!):</p><p>'+sa+' : '+sb+' = <b>'+sh+' : '+vb+'</b></p>';
+    steps.push(numStep('Сделай делитель целым: перенеси запятые вправо. Какое число теперь делимое? (делитель станет '+vb+')', Number(sh.replace(',','.')), e1, 'Сколько знаков после запятой у делителя? На столько сдвигаем запятую у обоих чисел.'));
+  }
+  steps.push(numStep('Раздели уголком. Чему равно частное?', ans, e2, 'Делим как целые числа. Когда дошли до запятой в делимом — ставим запятую в частном.'));
+  return {board:board, steps:steps};
+}
+
+function fracList(){ return [{n:1,d:2},{n:1,d:4},{n:3,d:4},{n:1,d:5},{n:2,d:5},{n:3,d:5},{n:1,d:8},{n:3,d:8},{n:5,d:8},{n:7,d:8},{n:1,d:10},{n:3,d:10},{n:7,d:10},{n:1,d:20},{n:3,d:20},{n:1,d:25},{n:3,d:25}]; }
+
+function genFracAdd(){
+  var ds=[2,3,4,5,6,8,9,10,12,15], op, d1, d2, n1, n2, ok=false, t;
+  while(!ok){
+    op=pick(['+','−']); d1=pick(ds); d2=(Math.random()<0.2)?d1:pick(ds); n1=rand(1,d1-1); n2=rand(1,d2-1);
+    if(op==='−' && n1*d2<n2*d1){ t=n1; n1=n2; n2=t; t=d1; d1=d2; d2=t; }
+    ok = (op==='+') || (n1*d2!==n2*d1);
+  }
+  var L=lcm(d1,d2), m1=L/d1, m2=L/d2, a=n1*m1, b=n2*m2, rn=(op==='+')?a+b:a-b;
+  var board='<div class="label">Вычисли</div><div class="board">'+fr(n1,d1)+' '+op+' '+fr(n2,d2)+' = ?</div>';
+  var mult=''; var k, big=Math.max(d1,d2), small=Math.min(d1,d2);
+  for(k=1;k*big<=L;k++) mult+=(k>1?', ':'')+(k*big);
+  var e1='<p>Кратные числа '+big+': '+mult+'.</p><p>Первое из них, которое делится на '+small+' — это <b>'+L+'</b>.</p>';
+  var e2='<p>'+L+' : '+d1+' = <b>'+m1+'</b> — дополнительный множитель.</p><p>'+fr(n1,d1)+' = '+fr(n1+'·'+m1,d1+'·'+m1)+' = '+fr(a,L)+'</p>';
+  var e3='<p>'+L+' : '+d2+' = <b>'+m2+'</b> — дополнительный множитель.</p><p>'+fr(n2,d2)+' = '+fr(n2+'·'+m2,d2+'·'+m2)+' = '+fr(b,L)+'</p>';
+  var e4='<p>'+fr(a,L)+' '+op+' '+fr(b,L)+' = '+fr(a+' '+op+' '+b,L)+' = '+fr(rn,L)+'</p>'+(L<=24?barsHTML(a,L,'f')+barsHTML(b,L,'g'):'');
+  var ex=fracOpExplain({w:0,n:n1,d:d1},{w:0,n:n2,d:d2},op);
+  return {board:board, steps:[
+    numStep('Найди наименьший общий знаменатель дробей '+fr(n1,d1)+' и '+fr(n2,d2), L, e1, 'Это наименьшее число, которое делится и на '+d1+', и на '+d2+'.'),
+    numStep('Приведи первую дробь к знаменателю '+L+'. Чему равен новый числитель?', a, e2, 'Числитель умножь на дополнительный множитель '+m1+' (это '+L+' : '+d1+').'),
+    numStep('Приведи вторую дробь к знаменателю '+L+'. Чему равен новый числитель?', b, e3, 'Числитель умножь на дополнительный множитель (это '+L+' : '+d2+').'),
+    numStep('Чему равен числитель результата ('+(op==='+'?'сложи':'вычти')+' числители)?', rn, e4, 'Знаменатель остаётся '+L+'. Действие выполняется только с числителями.'),
+    fracStep('Запиши ответ сокращённой дробью (или смешанным числом).', R(rn,L), ex.html, 'Сократи числитель и знаменатель на их общий делитель. Если дробь неправильная — выдели целую часть.')
+  ]};
+}
+
+function genFracMul(){
+  var op=pick(['×','÷']), n1=rand(1,9), d1=rand(2,9), n2=rand(1,9), d2=rand(2,9);
+  var x={w:0,n:n1,d:d1}, y={w:0,n:n2,d:d2};
+  var board='<div class="label">Вычисли</div><div class="board">'+fr(n1,d1)+' '+(op==='×'?'·':':')+' '+fr(n2,d2)+' = ?</div>';
+  var steps=[], ex=fracOpExplain(x,y,op), res=ex.res;
+  if(op==='×'){
+    steps.push(numStep('Перемножь числители: '+n1+' · '+n2, n1*n2, '<p>'+n1+' · '+n2+' = <b>'+(n1*n2)+'</b></p>', 'Числитель умножаем на числитель.'));
+    steps.push(numStep('Перемножь знаменатели: '+d1+' · '+d2, d1*d2, '<p>'+d1+' · '+d2+' = <b>'+(d1*d2)+'</b></p>', 'Знаменатель умножаем на знаменатель.'));
+  } else {
+    steps.push(choiceStep('Как делить на дробь?', ['Перевернуть вторую дробь и умножить','Перевернуть первую дробь и умножить','Сложить числители и знаменатели'], 'Перевернуть вторую дробь и умножить',
+      '<p>Деление на дробь заменяем умножением на <b>перевёрнутую вторую</b> дробь: '+fr(n2,d2)+' → '+fr(d2,n2)+'.</p>', 'Переворачиваем ту дробь, НА которую делим.', true));
+    steps.push(numStep('После переворота: '+fr(n1,d1)+' · '+fr(d2,n2)+'. Чему равен числитель произведения?', n1*d2, '<p>'+n1+' · '+d2+' = <b>'+(n1*d2)+'</b></p>', 'Числитель первой дроби на числитель перевёрнутой (это '+d2+').'));
+    steps.push(numStep('Чему равен знаменатель произведения?', d1*n2, '<p>'+d1+' · '+n2+' = <b>'+(d1*n2)+'</b></p>', 'Знаменатель первой на знаменатель перевёрнутой (это '+n2+').'));
+  }
+  steps.push(fracStep('Запиши ответ сокращённой дробью (или смешанным числом).', res, ex.html, 'Найди общий делитель числителя и знаменателя и сократи. Неправильную дробь запиши смешанным числом.'));
+  return {board:board, steps:steps};
+}
+
+function genMixed(){
+  var op=pick(['+','−','×','÷']), x, y, t, ok=false;
+  while(!ok){
+    x={w:rand(1,4),n:0,d:rand(2,8)}; x.n=rand(1,x.d-1);
+    y={w:rand(0,3),n:0,d:rand(2,8)}; y.n=rand(1,y.d-1);
+    if(op==='−'){ var vx=toImp(x), vy=toImp(y); if(vx.n*vy.d<vy.n*vx.d){ t=x; x=y; y=t; } vx=toImp(x); vy=toImp(y); ok=(vx.n*vy.d!==vy.n*vx.d) && x.w>0; }
+    else ok=(x.w>0);
+  }
+  var board='<div class="label">Вычисли</div><div class="board">'+mixHTML(x)+' '+(op==='×'?'·':(op==='÷'?':':op))+' '+mixHTML(y)+' = ?</div>';
+  var a=toImp(x), b=toImp(y), ex=fracOpExplain(x,y,op);
+  var steps=[];
+  steps.push(numStep('Переведи '+mixHTML(x)+' в неправильную дробь. Чему равен числитель?', a.n, '<p>'+mixHTML(x)+' = '+fr('('+x.w+'·'+x.d+' + '+x.n+')',x.d)+' = '+fr(a.n,a.d)+'</p>', 'Целую часть умножь на знаменатель и прибавь числитель.'));
+  if(y.w>0) steps.push(numStep('Переведи '+mixHTML(y)+' в неправильную дробь. Чему равен числитель?', b.n, '<p>'+mixHTML(y)+' = '+fr('('+y.w+'·'+y.d+' + '+y.n+')',y.d)+' = '+fr(b.n,b.d)+'</p>', 'Целую часть умножь на знаменатель и прибавь числитель.'));
+  steps.push(fracStep('Выполни действие и запиши ответ сокращённой дробью (или смешанным числом).', ex.res, ex.html, 'Сначала неправильные дроби, потом действие по правилу, потом сократи и выдели целую часть.'));
+  return {board:board, steps:steps};
+}
+
+function genConv(){
+  var type=pick(['f2d','f2d','d2f','part','cmp','cmp']);
+  if(type==='f2d'){
+    var ds=[2,4,5,8,10,20,25,40,50], d=pick(ds), n, tries=0;
+    do{ n=rand(1,d-1); tries++; }while(gcd(n,d)!==1 && tries<50);
+    var p=1; while(Math.pow(10,p)%d!==0) p++;
+    var kk=Math.pow(10,p)/d, ans=n/d;
+    var e='<p>Приводим к знаменателю '+Math.pow(10,p)+': '+fr(n,d)+' = '+fr(n+'·'+kk,d+'·'+kk)+' = '+fr(n*kk,Math.pow(10,p))+' = <b>'+fmtDec(ans)+'</b></p><p class="muted">Или раздели числитель на знаменатель: '+n+' : '+d+' = '+fmtDec(ans)+'</p>';
+    return {board:'<div class="label">Запиши дробь десятичной</div><div class="board">'+fr(n,d)+' = ?</div>', steps:[numStep('Чему равна дробь в десятичной записи?', ans, e, 'Домножь числитель и знаменатель так, чтобы внизу получилось 10, 100 или 1000.')]};
+  }
+  if(type==='d2f'){
+    var pl=rand(1,3), s=randDecStr(1,pl), r=decR(s);
+    if(r.d===1 || r.n>=r.d){ s=randDecStr(1,pl); r=decR(s); }
+    var den=Math.pow(10,pl), num=Number(s.replace(',',''));
+    var e2='<p>'+s+' = '+fr(num,den)+'</p>'+(gcd(num,den)>1?'<p>Сокращаем на '+gcd(num,den)+': '+fr(num,den)+' = '+fr(r.n,r.d)+'</p>':'')+'<p class="answer">Ответ: <b>'+ratHTML(r)+'</b></p>';
+    return {board:'<div class="label">Запиши десятичную дробь обыкновенной</div><div class="board">'+s+' = ?</div>', steps:[fracStep('Запиши в виде сокращённой обыкновенной дроби.', r, e2, 'Один знак после запятой — знаменатель 10, два — 100, три — 1000. Потом сократи.')]};
+  }
+  if(type==='part'){
+    if(Math.random()<0.5){
+      var dd=pick([3,4,5,6,8,10]), nn=rand(1,dd-1), tot=dd*rand(2,12);
+      var res=tot/dd*nn;
+      var e3='<p>Чтобы найти дробь от числа, делим число на знаменатель и умножаем на числитель:</p><p>'+tot+' : '+dd+' · '+nn+' = '+(tot/dd)+' · '+nn+' = <b>'+res+'</b></p>';
+      return {board:'<div class="label">Найди часть числа</div><div class="board">'+fr(nn,dd)+' от '+tot+' = ?</div>', steps:[numStep('Чему равна эта часть числа?', res, e3, 'Раздели число на знаменатель, потом умножь на числитель.')]};
+    }
+    var pct=pick([5,10,15,20,25,30,40,50,60,75]), total=20*rand(1,12), res2=total*pct/100;
+    var e4='<p>1% от '+total+' — это '+fmtDec(total/100)+'. Значит '+pct+'% = '+fmtDec(total/100)+' · '+pct+' = <b>'+fmtDec(res2)+'</b></p><p class="muted">Или: '+pct+'% = '+fmtDec(pct/100)+', и '+total+' · '+fmtDec(pct/100)+' = '+fmtDec(res2)+'</p>';
+    return {board:'<div class="label">Найди процент от числа</div><div class="board">'+pct+'% от '+total+' = ?</div>', steps:[numStep('Чему равно это число?', res2, e4, 'Процент — это сотая часть. Переведи проценты в десятичную дробь.')]};
+  }
+  // сравнение
+  var items=[], vals=[], tries2=0, ok=false;
+  while(!ok && tries2<200){
+    tries2++; items=[]; vals=[];
+    var kinds=shuffle(['f','d','m']), i;
+    for(i=0;i<3;i++){
+      if(kinds[i]==='f'){ var fd=pick([2,3,4,5,8,10]), fnn=rand(1,fd-1); items.push({h:fr(fnn,fd), r:R(fnn,fd)}); }
+      else if(kinds[i]==='d'){ var ds2=randDecStr(1,rand(1,2)); items.push({h:ds2, r:decR(ds2)}); }
+      else { var md=pick([2,4,5,10]), mn=rand(1,md-1); items.push({h:mixHTML({w:1,n:mn,d:md}), r:R(md+mn,md)}); }
+    }
+    ok = !rEq(items[0].r,items[1].r) && !rEq(items[0].r,items[2].r) && !rEq(items[1].r,items[2].r);
+  }
+  var best=0, j;
+  for(j=1;j<3;j++) if(rVal(items[j].r)>rVal(items[best].r)) best=j;
+  var e5='<p>Переведём всё в десятичные дроби:</p>';
+  for(j=0;j<3;j++){ var ds3=rDecStr(items[j].r); e5+='<p>'+items[j].h+' = <b>'+(ds3===null?fmtDec(rVal(items[j].r)):ds3)+'</b></p>'; }
+  e5+='<p>Наибольшее: <b>'+items[best].h+'</b></p>';
+  var opts=[items[0].h,items[1].h,items[2].h];
+  return {board:'<div class="label">Сравни числа</div><div class="board">'+opts.join(' ; ')+'</div>', steps:[choiceStep('Какое из чисел наибольшее?', opts, items[best].h, e5, 'Переведи все числа в десятичные дроби и сравни.', false)]};
+}
+
+function genExpr(){
+  var F=fracList(), tries=0, op1, t, X, Xh, Y, ys, Z, zs, inner, res, expr, ie, w, f, mixed;
+  while(tries<2000){
+    tries++;
+    f=pick(F); mixed=(Math.random()<0.4); w=mixed?rand(1,3):0;
+    X=R(w*f.d+f.n,f.d); Xh=mixHTML({w:w,n:f.n,d:f.d});
+    ys=randDecStr(5,rand(1,2)); Y=decR(ys);
+    zs=pick(['2','4','5','0,5','1,5','2,5','0,2','0,4','10','0,1','3','6','8']); Z=decR(zs);
+    op1=pick(['+','−']); t=rand(0,2);
+    if(t===0){ inner=(op1==='+')?rAdd(X,Y):rSub(X,Y); if(inner.n<=0) continue; res=rMul(inner,Z); expr='('+Xh+' '+op1+' '+ys+') · '+zs; ie='значение скобки'; }
+    else if(t===1){ inner=(op1==='+')?rAdd(X,Y):rSub(X,Y); if(inner.n<=0) continue; res=rDiv(Z,inner); expr=zs+' : ('+Xh+' '+op1+' '+ys+')'; ie='значение скобки'; }
+    else { inner=rMul(Y,Z); res=(op1==='+')?rAdd(X,inner):rSub(X,inner); if(res.n<=0) continue; expr=Xh+' '+op1+' '+ys+' · '+zs; ie='произведение'; }
+    var pi=decPlaces(inner), pr=decPlaces(res);
+    if(pi<0||pi>3||pr<0||pr>3||rVal(res)>500||rVal(inner)>500) continue;
+    break;
+  }
+  var xd=rDecStr(X), ans1=rVal(inner), ans2=rVal(res);
+  var conv='<p>Переводим дробь в десятичную: '+Xh+' = <b>'+xd+'</b></p>';
+  var e1, e2;
+  if(t===0){
+    e1=conv+'<p>В скобках: '+xd+' '+op1+' '+ys+' = <b>'+fmtDec(ans1)+'</b></p>';
+    e2='<p>'+fmtDec(ans1)+' · '+zs+' = <b>'+fmtDec(ans2)+'</b></p>';
+  } else if(t===1){
+    e1=conv+'<p>В скобках: '+xd+' '+op1+' '+ys+' = <b>'+fmtDec(ans1)+'</b></p>';
+    e2='<p>'+zs+' : '+fmtDec(ans1)+' = <b>'+fmtDec(ans2)+'</b></p>';
+  } else {
+    e1='<p>Сначала умножение: '+ys+' · '+zs+' = <b>'+fmtDec(ans1)+'</b></p>';
+    e2=conv+'<p>'+xd+' '+op1+' '+fmtDec(ans1)+' = <b>'+fmtDec(ans2)+'</b></p>';
+  }
+  var q1=(t===2)?'Выполни сначала умножение: <b>'+ys+' · '+zs+'</b> = ?':'Найди значение выражения в скобках (дробь переведи в десятичную).';
+  return {board:'<div class="label">Найдите значение выражения</div><div class="board">'+expr+'</div>', steps:[
+    numStep(q1, ans1, e1, (t===2)?'Порядок действий: умножение и деление раньше сложения и вычитания.':'Сначала действия в скобках. Дробь удобно перевести в десятичную.'),
+    numStep('Чему равно всё выражение? (ответ — десятичная дробь)', ans2, e2, 'Заверши вычисления с найденным числом.')
+  ]};
+}
+
+/* ====== игровой процесс ====== */
+function updateStats(){
+  var h='', i; state.level=1+Math.floor(state.score/70);
+  for(i=0;i<5;i++) h+= i<state.lives ? '❤️' : '🖤';
+  $('stats').innerHTML='<span class="pill">'+h+'</span><span class="pill">⭐ '+state.score+'</span><span class="pill">🔥 '+state.streak+'</span><span class="pill">Ур. '+state.level+'</span>';
+}
+function mascot(em,txt){ $('mEm').textContent=em; $('mTxt').textContent=txt; }
+function showScreen(n){
+  var ids=['menu','game','result','solver'], i;
+  for(i=0;i<ids.length;i++) $(ids[i]).classList.toggle('active', ids[i]===n);
+  $('stats').style.visibility=(n==='game')?'visible':'hidden';
+  window.scrollTo(0,0);
+}
+function getBest(){ try{ return parseInt(localStorage.getItem('droboviBest')||'0',10)||0; }catch(e){ return 0; } }
+function setBest(v){ try{ localStorage.setItem('droboviBest', String(v)); }catch(e){} }
+function goMenu(){ showScreen('menu'); var b=getBest(); $('best').textContent=b>0?'🏅 Лучший результат: '+b+' очков':''; }
+
+function startGame(mode){
+  state.mode=mode; state.lives=5; state.score=0; state.streak=0; state.ok=0; state.total=0; state.task=0; state.level=1;
+  showScreen('game'); updateStats(); mascot('🧑‍🏫', pick(tips)); nextTask();
+}
+function nextTask(){
+  if(state.task>=state.tasksTotal){ showResult(false); return; }
+  state.task++;
+  var m=state.mode; if(m===8) m=rand(1,7);
+  if(m===1) state.cur=genColAdd();
+  else if(m===2) state.cur=(Math.random()<0.5)?genColMul():genColDiv();
+  else if(m===3) state.cur=genFracAdd();
+  else if(m===4) state.cur=genFracMul();
+  else if(m===5) state.cur=genMixed();
+  else if(m===6) state.cur=genConv();
+  else state.cur=genExpr();
+  state.idx=0; $('board').innerHTML=state.cur.board;
+  renderStep();
+}
+function renderStep(){
+  var s=state.cur.steps[state.idx], i;
+  state.answered=false;
+  $('stepLabel').textContent='Задача '+state.task+' из '+state.tasksTotal+' · шаг '+(state.idx+1)+' из '+state.cur.steps.length;
+  $('prompt').innerHTML=s.q;
+  $('fb').style.display='none'; $('fb').innerHTML='';
+  $('nextWrap').style.display='none'; $('errMsg').textContent='';
+  $('hintBox').style.display='none'; $('hintBox').textContent='';
+  $('hintBtn').style.display='inline-block';
+  if(s.type==='choice'){
+    $('numRow').style.display='none'; $('fmtNote').textContent='';
+    var c=$('choices'); c.style.display='flex'; c.innerHTML='';
+    for(i=0;i<s.options.length;i++){
+      var b=document.createElement('button'); b.className='choice'; b.innerHTML=s.options[i];
+      b.onclick=(function(k){ return function(){ pickChoice(k); }; })(i);
+      c.appendChild(b);
+    }
+  } else {
+    $('numRow').style.display='flex'; $('choices').style.display='none';
+    $('fmtNote').textContent = (s.type==='frac') ? 'Дробь вводи так: 3/4. Смешанное число: 1 2/5.' : 'Десятичную дробь вводи через запятую: 2,75';
+    $('numInput').value=''; $('numInput').disabled=false; $('numInput').focus();
+  }
+}
+function pickChoice(i){
+  if(state.answered) return;
+  var s=state.cur.steps[state.idx], ok=(s.options[i]===s.correct), btns=$('choices').children, k;
+  for(k=0;k<btns.length;k++){ btns[k].classList.add('locked'); if(s.options[k]===s.correct) btns[k].classList.add('right'); }
+  if(!ok) btns[i].classList.add('wrong');
+  finishStep(ok, s.correct, '');
+}
+function badFormat(msg){
+  var inp=$('numInput'); inp.classList.remove('shake'); void inp.offsetWidth; inp.classList.add('shake');
+  $('errMsg').textContent=msg;
+}
+function submitNum(){
+  if(state.answered) return;
+  var s=state.cur.steps[state.idx], raw=$('numInput').value, pa=parseAns(raw), ok, note='';
+  if(!pa){ badFormat('Не понял запись. Примеры: 12,5   3/4   1 2/5'); return; }
+  if(s.type==='num'){
+    if(pa.isFrac){ badFormat('Здесь нужна десятичная запись, например 2,75'); return; }
+    ok=Math.abs(pa.val-s.ans)<1e-9;
+    $('numInput').disabled=true; finishStep(ok, fmtDec(s.ans), '');
+  } else {
+    if(!pa.isFrac && s.ansR.d>1){ badFormat('Запиши ответ обыкновенной дробью, например 3/4 или 1 2/5'); return; }
+    ok=rEq(pa.r,s.ansR);
+    if(ok && !pa.reduced){ ok=false; note='Значение верное, но дробь не сокращена — в ОГЭ так не засчитают!'; }
+    $('numInput').disabled=true; finishStep(ok, ratHTML(s.ansR), note);
+  }
+}
+function finishStep(ok,correctStr,note){
+  var s=state.cur.steps[state.idx], msg, gain=0;
+  state.answered=true; state.total++;
+  if(ok){
+    state.ok++; state.streak++; gain=10; if(state.streak%3===0) gain+=5; state.score+=gain;
+    msg='<div class="fb-title">✅ Верно! +'+gain+'</div>'; mascot('🤩', pick(praise));
+  } else {
+    state.lives--; state.streak=0;
+    msg='<div class="fb-title">❌ Не совсем. Правильный ответ: <b>'+correctStr+'</b></div>'+(note?'<p class="note">'+note+'</p>':'');
+    mascot('😅','Ничего страшного! Смотри разбор — всё станет понятно.');
+  }
+  var body=ok ? '<details><summary>Показать решение</summary>'+s.explain+'</details>' : '<div>'+s.explain+'</div>';
+  var fb=$('fb'); fb.className='fb '+(ok?'ok':'bad'); fb.innerHTML=msg+body; fb.style.display='block';
+  $('hintBtn').style.display='none'; $('hintBox').style.display='none'; $('errMsg').textContent='';
+  var last=(state.idx===state.cur.steps.length-1), label='Дальше →';
+  if(state.lives<=0) label='Результат →';
+  else if(last && state.task>=state.tasksTotal) label='Результат →';
+  else if(last) label='Следующая задача →';
+  $('nextBtn').textContent=label; $('nextWrap').style.display='block';
+  updateStats();
+}
+function nextClick(){
+  if(state.lives<=0){ showResult(true); return; }
+  var last=(state.idx===state.cur.steps.length-1);
+  if(!last){ state.idx++; renderStep(); } else { nextTask(); }
+}
+function showHint(){ var s=state.cur.steps[state.idx]; $('hintBox').textContent='💡 '+s.hint; $('hintBox').style.display='block'; }
+function showResult(gameOver){
+  var acc=state.total>0?state.ok/state.total:0, stars=acc>=0.9?3:(acc>=0.7?2:1), i, st='';
+  if(gameOver) stars=Math.min(stars,1);
+  for(i=0;i<3;i++) st+= i<stars?'⭐':'☆';
+  $('resTitle').textContent=gameOver?'Жизни закончились 💔':'Раунд пройден! 🎉';
+  $('resStars').textContent=st;
+  $('resText').innerHTML='Очки: <b>'+state.score+'</b><br>Верных ответов: <b>'+state.ok+'</b> из <b>'+state.total+'</b> ('+Math.round(acc*100)+'%)<br>'+
+    (gameOver?'Ничего страшного — повтори правила и попробуй ещё раз!':(stars===3?'Отличная подготовка к ОГЭ!':'Хороший результат, давай ещё раз — станет идеально!'));
+  var best=getBest(); if(state.score>best){ setBest(state.score); $('resBest').textContent='🏅 Новый рекорд!'; } else { $('resBest').textContent='Рекорд: '+best+' очков'; }
+  showScreen('result');
+}
+
+/* ====== доска репетитора ====== */
+var presets=[['12,5','+','3,48'],['20,3','−','7,845'],['2,35','×','1,4'],['12,18','÷','0,6'],['3/4','+','5/6'],['2 1/3','−','1 3/4'],['3/5','×','5/9'],['1 1/2','÷','3/4'],['0,5','+','1/3']];
+function openSolver(){
+  showScreen('solver');
+  var h='', i;
+  for(i=0;i<presets.length;i++){ var p=presets[i]; h+='<button class="chip" onclick="usePreset('+i+')">'+p[0]+' '+p[1]+' '+p[2]+'</button>'; }
+  $('presets').innerHTML=h; solverRun();
+}
+function usePreset(i){ var p=presets[i]; $('s1').value=p[0]; $('sop').value=p[1]; $('s2').value=p[2]; solverRun(); }
+function parseToken(t){
+  t=t.trim().replace(/−/g,'-').replace(/\s+/g,' ');
+  var m=t.match(/^(\d+) (\d+)\/(\d+)$/);
+  if(m){ if(Number(m[3])===0||Number(m[2])>=Number(m[3])) return null; return {kind:'frac', w:Number(m[1]), n:Number(m[2]), d:Number(m[3])}; }
+  m=t.match(/^(\d+)\/(\d+)$/);
+  if(m){ if(Number(m[2])===0) return null; var n=Number(m[1]), d=Number(m[2]); return {kind:'frac', w:0, n:n, d:d}; }
+  if(/^\d+([.,]\d+)?$/.test(t)) return {kind:'dec', s:t.replace('.',',')};
+  return null;
+}
+function decToMix(s){
+  var r=decR(s), w=Math.floor(r.n/r.d);
+  return {w:w, n:r.n-w*r.d, d:r.d};
+}
+function solStep(n,title,html){ return '<div class="solstep"><div class="n">'+n+'</div><div class="c"><h3>'+title+'</h3>'+html+'</div></div>'; }
+function solverErr(msg){ $('solverOut').innerHTML='<div class="fb bad" style="display:block">'+msg+'</div>'; }
+function solverRun(){
+  var A=parseToken($('s1').value), B=parseToken($('s2').value), op=$('sop').value, out='';
+  if(!A||!B){ solverErr('Не понял числа. Примеры: 12,5   3/4   2 1/3'); return; }
+  if(A.kind==='dec' && B.kind==='dec'){
+    var sa=A.s, sb=B.s, pa=splitDec(sa).f.length, pb=splitDec(sb).f.length;
+    if(op==='+' || op==='−'){
+      var mf=Math.max(pa,pb), va=toScaled(sa,mf), vb=toScaled(sb,mf), neg=false;
+      if(op==='−' && va<vb){ var t=sa; sa=sb; sb=t; neg=true; }
+      out+=solStep(1,'Уравниваем количество знаков после запятой','<p>Дописываем нули (жёлтые), чтобы знаков стало по '+mf+'. Записываем <b>запятая под запятой</b>.</p>'+colAddSub(sa,sb,op,false));
+      var resv=(op==='+')?va+vb:Math.abs(va-vb);
+      out+=solStep(2,'Считаем в столбик',colAddSub(sa,sb,op,true)+(neg?'<p class="note">Первое число меньше второго: вычитаем из большего и ставим минус.</p>':'')+'<p class="answer">Ответ: <b>'+(neg?'−':'')+fmtDec(resv/Math.pow(10,mf))+'</b></p>');
+    } else if(op==='×'){
+      var ia=Number(sa.replace(',','')), ib=Number(sb.replace(',','')), tp=pa+pb, prod=ia*ib;
+      out+=solStep(1,'Убираем запятые','<p>'+sa+' · '+sb+' → '+ia+' · '+ib+'</p>'+colMul(sa,sb));
+      out+=solStep(2,'Ставим запятую','<p>Знаков после запятой: '+pa+' + '+pb+' = <b>'+tp+'</b>. Отсчитываем справа '+tp+' в числе '+prod+':</p><p class="answer">Ответ: <b>'+fmtDec(prod/Math.pow(10,tp))+'</b></p>');
+    } else {
+      var vbb=toScaled(sb,pb);
+      if(vbb===0){ solverErr('На ноль делить нельзя.'); return; }
+      var va2=toScaled(sa,pa), sh;
+      if(pa-pb>=0) sh=scaledToStr(va2,pa-pb); else sh=String(va2*Math.pow(10,pb-pa));
+      out+=solStep(1,'Делаем делитель целым',(pb>0?'<p>Переносим запятую вправо на '+pb+' '+(pb===1?'знак':'знака')+' в обоих числах:</p><p>'+sa+' : '+sb+' = <b>'+sh+' : '+vbb+'</b></p>':'<p>Делитель уже целый — ничего переносить не нужно.</p>'));
+      var ld=longDiv(sh,vbb);
+      out+=solStep(2,'Делим уголком',ld.html+'<p>Запятую в частном ставим, когда «спускаем» первую цифру после запятой.</p><p class="answer">Ответ: <b>'+ld.q+'</b>'+(ld.exact?'':' (деление не закончилось — округли до нужного знака)')+'</p>');
+    }
+  } else {
+    var x, y, note='';
+    if(A.kind==='dec'){ x=decToMix(A.s); note+='<p>'+A.s+' = '+ratHTML(decR(A.s))+' (переводим десятичную в обыкновенную)</p>'; } else x={w:A.w,n:A.n,d:A.d};
+    if(B.kind==='dec'){ y=decToMix(B.s); note+='<p>'+B.s+' = '+ratHTML(decR(B.s))+' (переводим десятичную в обыкновенную)</p>'; } else y={w:B.w,n:B.n,d:B.d};
+    if(op==='÷' && y.w*y.d+y.n===0){ solverErr('На ноль делить нельзя.'); return; }
+    if(x.n>=x.d && x.w===0 && A.kind==='frac'){ /* неправильная дробь — оставляем как есть */ }
+    out+=solStep(1,'Записываем выражение','<div class="board small">'+(A.kind==='dec'?A.s:ratHTML(R(toImp(x).n,x.d)))+' '+op+' '+(B.kind==='dec'?B.s:ratHTML(R(toImp(y).n,y.d)))+'</div>'+note);
+    var ex=fracOpExplain(x,y,op);
+    out+=solStep(2,'Решаем по шагам',ex.html);
+  }
+  $('solverOut').innerHTML=out;
+}
+
+/* ====== запуск ====== */
+function init(){
+  $('okBtn').onclick=submitNum; $('nextBtn').onclick=nextClick; $('hintBtn').onclick=showHint;
+  document.addEventListener('keydown', function(e){
+    if(e.key!=='Enter' || !$('game').classList.contains('active')) return;
+    if(state.answered) nextClick();
+    else if($('numRow').style.display!=='none') submitNum();
+  });
+  goMenu();
+}
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
